@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Mis palabras al mundo</title>
+	<link rel="icon"
+		href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75'>📚</text></svg>">
+	<meta name="description" content="Mi biblioteca viva">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			--bg-ink: #1a1824;
+			--bg-paper: #1a1824;
+			--surface: #2a2235;
+			--text-strong: #f1e6d9;
+			--text-soft: #93879c;
+			--accent-main: #ec8a54;
+			--accent-alt: #d88aa1;
+			--published: #79b889;
+			--wip: #ec8a54;
+			--ring: #ec8a54;
+			--shadow-soft: 0 18px 44px rgba(0, 0, 0, 0.35);
+			--max-width: 1140px;
+		}
+
+		* {
+			box-sizing: border-box;
+		}
+
+		body {
+			margin: 0;
+			font-family: "Manrope", "Segoe UI", sans-serif;
+			color: var(--text-strong);
+			background:
+				radial-gradient(circle at 6% 12%, rgba(236, 138, 84, 0.25) 0, rgba(236, 138, 84, 0) 28%),
+				radial-gradient(circle at 94% 4%, rgba(216, 138, 161, 0.2) 0, rgba(216, 138, 161, 0) 24%),
+				linear-gradient(180deg, var(--bg-paper) 0%, #201b2d 48%, #1a1824 100%);
+			min-height: 100vh;
+		}
+
+		.page-wrap {
+			overflow: hidden;
+			position: relative;
+			isolation: isolate;
+		}
+
+		.page-wrap::before,
+		.page-wrap::after {
+			content: "";
+			position: absolute;
+			z-index: -1;
+			pointer-events: none;
+			border-radius: 50%;
+			filter: blur(2px);
+			opacity: 0.38;
+		}
+
+		.page-wrap::before {
+			width: 320px;
+			height: 320px;
+			background: linear-gradient(130deg, rgba(236, 138, 84, 0.42), rgba(236, 138, 84, 0));
+			left: -130px;
+			top: 210px;
+			animation: floatA 8s ease-in-out infinite;
+		}
+
+		.page-wrap::after {
+			width: 380px;
+			height: 380px;
+			background: linear-gradient(130deg, rgba(216, 138, 161, 0.35), rgba(216, 138, 161, 0));
+			right: -150px;
+			bottom: 160px;
+			animation: floatB 9s ease-in-out infinite;
+		}
+
+		.container {
+			width: min(100% - 2.4rem, var(--max-width));
+			margin: 0 auto;
+		}
+
+		.hero {
+			padding: 5.5rem 0 3.3rem;
+			display: grid;
+			grid-template-columns: 1fr;
+			gap: 1.4rem;
+			animation: riseIn 700ms ease-out;
+		}
+
+		.hero-kicker {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.55rem;
+			width: fit-content;
+			padding: 0.4rem 0.75rem;
+			border-radius: 999px;
+			border: 1px solid rgba(236, 138, 84, 0.38);
+			color: var(--accent-main);
+			background: rgba(42, 34, 53, 0.72);
+			font-size: 0.82rem;
+			font-weight: 700;
+			letter-spacing: 0.05em;
+			text-transform: uppercase;
+		}
+
+		.hero h1 {
+			margin: 0;
+			max-width: 20ch;
+			font-family: "Fraunces", Georgia, serif;
+			font-size: clamp(2rem, 1.1rem + 4vw, 4rem);
+			line-height: 1.06;
+			letter-spacing: -0.02em;
+			color: var(--text-strong);
+		}
+
+		.hero p {
+			margin: 0;
+			max-width: 68ch;
+			font-size: clamp(1rem, 0.95rem + 0.45vw, 1.2rem);
+			line-height: 1.75;
+			color: var(--text-soft);
+		}
+
+		.books-area {
+			padding: 0 0 4.8rem;
+		}
+
+		.books-grid {
+			list-style: none;
+			margin: 0;
+			padding: 0;
+			display: grid;
+			gap: 1.2rem;
+			grid-template-columns: repeat(1, minmax(0, 1fr));
+		}
+
+		.book-card {
+			background: var(--surface);
+			border-radius: 18px;
+			border: 1px solid rgba(75, 59, 78, 0.88);
+			box-shadow: var(--shadow-soft);
+			padding: 1.2rem;
+			display: grid;
+			grid-template-rows: auto auto 1fr auto;
+			gap: 0.95rem;
+			min-height: 320px;
+			transform: translateY(10px);
+			opacity: 0;
+			animation: revealCard 600ms ease-out forwards;
+		}
+
+		.book-card:nth-child(2) {
+			animation-delay: 120ms;
+		}
+
+		.book-card:nth-child(3) {
+			animation-delay: 220ms;
+		}
+
+		.book-cover {
+			width: 100%;
+			border-radius: 12px;
+			padding: 1rem;
+			color: #fff;
+			min-height: 120px;
+			display: flex;
+			flex-direction: column;
+			justify-content: flex-end;
+			gap: 0.35rem;
+			font-family: "Fraunces", Georgia, serif;
+			position: relative;
+			overflow: hidden;
+			isolation: isolate;
+		}
+
+		.book-cover::before {
+			content: "";
+			position: absolute;
+			inset: 0;
+			z-index: 0;
+			background: linear-gradient(180deg, rgba(16, 14, 21, 0.1) 0%, rgba(16, 14, 21, 0.74) 100%);
+		}
+
+		.book-cover::after {
+			content: "";
+			position: absolute;
+			inset: -50% auto auto -15%;
+			width: 130px;
+			height: 190px;
+			z-index: 1;
+			opacity: 0.22;
+			transform: rotate(16deg);
+			background: rgba(255, 255, 255, 0.34);
+		}
+
+		.book-cover-art {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			opacity: 0.42;
+			mix-blend-mode: screen;
+			filter: saturate(1.1) contrast(1.05);
+			z-index: -1;
+		}
+
+		.book-cover strong,
+		.book-cover span {
+			position: relative;
+			z-index: 2;
+			text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+		}
+
+		.book-cover strong {
+			font-size: 1.25rem;
+			line-height: 1.2;
+		}
+
+		.book-cover span {
+			font-size: 0.9rem;
+			opacity: 0.9;
+		}
+
+		.cover-01 {
+			background: linear-gradient(135deg, #2a2235 0%, #3c2d3b 56%, #d88aa1 100%);
+		}
+
+		.cover-02 {
+			background: linear-gradient(135deg, #2a2235 0%, #4b3b4e 52%, #ec8a54 100%);
+		}
+
+		.cover-03 {
+			background: linear-gradient(135deg, #1a1824 0%, #2a2235 58%, #93879c 100%);
+		}
+
+		.book-status {
+			width: fit-content;
+			font-size: 0.76rem;
+			font-weight: 800;
+			letter-spacing: 0.07em;
+			text-transform: uppercase;
+			padding: 0.35rem 0.65rem;
+			border-radius: 999px;
+		}
+
+		.status-published {
+			color: var(--published);
+			background: rgba(121, 184, 137, 0.14);
+			border: 1px solid rgba(121, 184, 137, 0.34);
+		}
+
+		.status-wip {
+			color: var(--wip);
+			background: rgba(236, 138, 84, 0.14);
+			border: 1px solid rgba(236, 138, 84, 0.34);
+		}
+
+		.book-title {
+			margin: 0;
+			font-family: "Fraunces", Georgia, serif;
+			font-size: 1.45rem;
+			line-height: 1.2;
+			color: var(--text-strong);
+		}
+
+		.book-blurb {
+			margin: 0;
+			margin-top: 0.4rem;
+			margin-bottom: 0.9rem;
+			color: var(--text-soft);
+			line-height: 1.75;
+			font-size: 0.98rem;
+		}
+
+		.book-link {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: fit-content;
+			text-decoration: none;
+			color: #1a1824;
+			font-weight: 700;
+			font-size: 0.95rem;
+			border-radius: 10px;
+			padding: 0.64rem 0.92rem;
+			background: linear-gradient(135deg, var(--accent-main), var(--accent-alt));
+			transition: transform 200ms ease, filter 200ms ease;
+		}
+
+		.book-link:hover {
+			filter: brightness(1.07);
+			transform: translateY(-2px);
+		}
+
+		.book-link:focus-visible,
+		.footer-link:focus-visible {
+			outline: 3px solid var(--ring);
+			outline-offset: 3px;
+		}
+
+		.book-link.alt {
+			background: linear-gradient(135deg, var(--accent-alt), var(--accent-main));
+		}
+
+		.closing {
+			padding: 2.8rem 0 4.4rem;
+			border-top: 1px solid rgba(75, 59, 78, 0.88);
+			animation: riseIn 920ms ease-out;
+		}
+
+		.closing p {
+			margin: 0;
+			max-width: 62ch;
+			line-height: 1.75;
+			color: var(--text-soft);
+			font-size: 1.03rem;
+		}
+
+		.footer-meta {
+			margin: 0;
+			font-size: 0.95rem;
+			line-height: 1.6;
+			color: var(--text-soft);
+		}
+
+		.social-links {
+			margin-top: 1rem;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.7rem;
+		}
+
+		.social-links a {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			width: 2.35rem;
+			height: 2.35rem;
+			border-radius: 999px;
+			text-decoration: none;
+			border: 1px solid rgba(75, 59, 78, 0.88);
+			background: rgba(42, 34, 53, 0.85);
+			color: var(--text-strong);
+			transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+		}
+
+		.social-links a:hover {
+			transform: translateY(-2px);
+			border-color: rgba(236, 138, 84, 0.72);
+			background: rgba(60, 45, 59, 0.92);
+		}
+
+		.social-links a:focus-visible {
+			outline: 3px solid var(--ring);
+			outline-offset: 2px;
+		}
+
+		.social-icon {
+			font-size: 1rem;
+			font-weight: 700;
+			line-height: 1;
+		}
+
+		.footer-link {
+			color: var(--accent-alt);
+			font-weight: 700;
+			text-decoration-thickness: 2px;
+			text-underline-offset: 2px;
+		}
+
+		@media (min-width: 680px) {
+			.books-grid {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+		}
+
+		@media (min-width: 1060px) {
+			.books-grid {
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+			}
+
+			.hero {
+				padding-top: 6.7rem;
+			}
+		}
+
+		@keyframes revealCard {
+			to {
+				transform: translateY(0);
+				opacity: 1;
+			}
+		}
+
+		@keyframes riseIn {
+			from {
+				opacity: 0;
+				transform: translateY(12px);
+			}
+
+			to {
+				opacity: 1;
+				transform: translateY(0);
+			}
+		}
+
+		@keyframes floatA {
+			0%,
+			100% {
+				transform: translateY(0);
+			}
+
+			50% {
+				transform: translateY(-12px);
+			}
+		}
+
+		@keyframes floatB {
+			0%,
+			100% {
+				transform: translateY(0);
+			}
+
+			50% {
+				transform: translateY(9px);
+			}
+		}
+	</style>
+</head>
+<body>
+	<div class="page-wrap">
+		<header class="container hero" aria-label="Introduccion de la pagina de libros">
+			<!-- <div class="hero-kicker">Catalogo de autora</div> -->
+			<h1>Palabras que abren horizontes</h1>
+			<p>
+				Esta es mi biblioteca viva: libros publicados y obras en progreso.
+				Cada titulo nace del deseo de contar lo que no siempre encuentra espacio.
+			</p>
+		</header>
+
+		<main class="container books-area" aria-label="Listado de libros">
+			<ul class="books-grid">
+				<li class="book-card">
+					<article>
+						<div class="book-cover cover-01" aria-hidden="true">
+							<img
+								class="book-cover-art"
+								src="https://tse3.mm.bing.net/th/id/OIP.uHP4VPXU1GuqnFyA2x7F9AHaFj?cb=thfc1falcon4&rs=1&pid=ImgDetMain&o=7&rm=3"
+								alt=""
+							>
+							<span>Crónica social</span>
+						</div>
+						<p class="book-status status-published">Publicado</p>
+						<h2 class="book-title">El Parque del Oeste, una lucha en comunidad</h2>
+						<p class="book-blurb">
+							Una crónica social que narra la historia de un movimiento vecinal que se une contra la mercantilización del espacio público.
+						</p>
+						<a class="book-link" href="https://beelzenef.github.io/parqueoeste_book/" target="_blank" rel="noopener noreferrer" aria-label="Ver mas sobre Parque del Oeste">
+							Ver libro
+						</a>
+					</article>
+				</li>
+
+				<li class="book-card">
+					<article>
+						<div class="book-cover cover-02" aria-hidden="true">
+							<img
+								class="book-cover-art"
+								src="https://thf.bing.com/th/id/OIP.LiwUi8bvQ02j5J2u93PUxgHaDT?o=7&cb=thfc1falcon4rm=3&rs=1&pid=ImgDetMain&o=7&rm=3"
+								alt=""
+							>
+							<span>Manual técnico</span>
+						</div>
+						<p class="book-status status-published">Publicado</p>
+						<h2 class="book-title">Aprende a volar con Flutter</h2>
+						<p class="book-blurb">
+							Mi introducción a Flutter en forma de libro, para aprender el framework de desarrollo de aplicaciones multiplataforma de Google, ¡y a volar!
+							</p>
+						<a class="book-link alt" href="./pdfs/learntofly.pdf" target="_blank" rel="noopener noreferrer" aria-label="Ir a pagina provisional de Aprende a volar con Flutter">
+							Ver libro
+						</a>
+					</article>
+				</li>
+
+				<li class="book-card">
+					<article>
+						<div class="book-cover cover-03" aria-hidden="true">
+							<img
+								class="book-cover-art"
+								src="https://www.followmeaway.com/wp-content/uploads/2020/02/Towns-in-Austria-Heliligenblut-1-2048x1185.jpg"
+								alt=""
+							>
+							<span>Novela</span>
+						</div>
+						<p class="book-status status-wip">En progreso</p>
+						<h2 class="book-title">Sueños de fuego</h2>
+						<p class="book-blurb">
+							Una historia de venganza, reencuentros e inevitable destrucción. 
+						</p>
+						<!-- <a class="book-link" href="https://example.com/libro-suenos-de-fuego" target="_blank" rel="noopener noreferrer" aria-label="Ver mas sobre Sueños de fuego">
+							Anuncios en breve
+						</a> -->
+					</article>
+				</li>
+
+			</ul>
+		</main>
+
+		<footer class="container closing" aria-label="Cierre y contacto">
+			<p class="footer-meta">made with ☕ by asher</p>
+			<nav class="social-links" aria-label="Redes sociales">
+				<a href="https://dotnet.social/@beelzenef" target="_blank" rel="noopener noreferrer" aria-label="Mastodon">
+					<span class="social-icon">🐘</span>
+				</a>
+				<a href="https://bsky.app/profile/ashergblanco.bsky.social" target="_blank" rel="noopener noreferrer" aria-label="Bluesky">
+					<span class="social-icon">🦋</span>
+				</a>
+				<a href="https://www.linkedin.com/in/elena-guzman-blanco/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+					<span class="social-icon">in</span>
+				</a>
+				<a href="https://github.com/Beelzenef" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+					<span class="social-icon">🐙</span>
+				</a>
+			</nav>
+		</footer>
+	</div>
+</body>
+</html>
